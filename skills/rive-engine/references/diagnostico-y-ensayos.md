@@ -1,0 +1,49 @@
+# Diagnóstico, ensayos y selección de soluciones
+
+## Reproducir la carga
+
+Parte de la versión exacta y de la ruta que provocó el síntoma. Guarda identificación del artefacto, configuración, equipo, secuencia de entrada, duración real y simulada, repeticiones, muestras y registros originales. Marca cambios de escena y estados comprobables con un reloj común o relojes alineados. Comprueba que el ensayo llegó al punto previsto y que el registro no alteró sustancialmente el coste. Conserva separadas las ejecuciones con captura o instrumentación intensiva.
+
+Coordina con [runtime](../../rive-runtime/references/runtime-notes.md) la ejecución en el entregable. Separa el banco de lógica, el banco con dibujo y la presentación en ventana. Verifica en la versión local las opciones disponibles y el calentamiento real del banco. No deduzcas FPS presentados de pasos simulados, capturas finales ni tiempos de dibujo.
+
+| Tramo | Prueba y señal de defecto |
+| --- | --- |
+| Arranque y primer uso | Mide desde abrir hasta primera imagen y primera acción confirmada. Separa primer acceso y recarga. Marca compilación, carga de recursos y primera aparición de cada efecto costoso. Comprueba que la entrada temprana no se pierda ni se aplique dos veces. |
+| Juego normal y máxima carga | Repite la misma trayectoria en ambos estados previstos. Registra intervalos de presentación, p50, p95, p99, máximo, proporción sobre el límite y peor racha. Conserva los instantes de tirón y el tamaño de muestra. Una muestra insuficiente deja incierta la cola de la distribución. |
+| Respuesta | Sigue una misma pulsación o clic desde la entrada física hasta el primer cambio visible y, si aplica, audible. Distingue recepción, consumo, envío y presentación. Usa trazas sincronizadas o vídeo con referencia de la acción y resolución temporal conocida. Si solo se mide desde la recepción en software, identifica ese tramo y deja pendiente la latencia total. |
+| Transiciones | Cruza zonas en ambos sentidos, reinicia y redimensiona durante actividad. Mide el cuadro más largo, la indisponibilidad de controles y el pico de recursos. Busca cargas duplicadas, avisos de otra escena, desajustes entre imagen y colisión y audio solapado. |
+| Pausa y reanudación | Prueba dirección mantenida, menús anidados, minimización, pérdida de foco y retorno según la política local o de red. Compara relojes, colas, consumo en reposo, controles y sonido antes, durante y en los primeros cuadros de vuelta. Detecta saltos, atrasos acumulados y teclas retenidas. |
+| Sesión sostenida y cierre | A ritmo real repite la carga y vuelve periódicamente a un mismo estado de referencia. Compara ventanas equivalentes al principio y al final, incluidos tirones y deriva del reloj activo. Cierra también durante una transición. Verifica liberación, salida de procesos propios, integridad del guardado cuando exista y reapertura. |
+
+Al diagnosticar saltos de cámara, registra el reloj a ambos lados de `screenshot`. En Valle con Rive CLI 1.16.0 en Windows, `advance 1`, traza y captura con movimiento sostenido dieron dos pasos de 1/60 s entre imágenes. La cámara redondeada a escala 8/3 explicó 10 de 14 desplazamientos usando la traza previa y los 14 al incorporar el paso de la captura.
+
+En la ventana de Valle, Windows Graphics Capture pasó de 642 × 519 a 1602 × 974 al arrancar. El comparador mantuvo la referencia del tamaño inicial. Su código local −3 indicó 3695 capturas sin comparación válida. Verifica que `ContentSize()` se estabilice antes de fijar la referencia. Separa `SystemRelativeTime()` de la hora de recepción. Las marcas de composición en segundo plano no acreditan presentación en pantalla.
+
+## Aislar la causa
+
+Cruza los instantes problemáticos con contadores del mismo tramo. Una correlación orienta el siguiente experimento. Distingue un defecto reproducido de una atribución todavía incierta.
+
+| Indicio | Medición y control discriminante |
+| --- | --- |
+| Avance lento o irregular | Separa coste de reglas, colisiones, IA, HUD, audio lógico y recolección. Cuenta iteraciones, asignaciones y trabajo acumulado por paso. Varía solo la densidad o el subsistema sospechoso en una copia y contrasta la evolución del estado. |
+| Dibujo caro con avance estable | Separa preparación CPU, envío, esperas, pases GPU y composición. Cambia por separado resolución interna, frecuencia de un pase o carga de geometría. Confirma dimensiones y pases efectivos. Si el banco va bien y la ventana falla, investiga esperas del anfitrión, sincronización y presentación. |
+| Memoria creciente o pausas periódicas | Muestrea memoria privada y residente, memoria GPU si está disponible, recuentos vivos y altas y bajas por tipo. Compara picos y nivel retenido tras volver al mismo estado. Distingue reserva o caché estabilizada de crecimiento repetido. Repite sin capturador. |
+| Retraso, entradas perdidas o bloqueo | Registra producidos, consumidos, duplicados, descartes justificados, profundidad máxima y antigüedad del elemento más viejo por cola. Provoca una ráfaga y un consumidor lento. Comprueba drenaje, límites, orden y conservación de acciones críticas. En anfitriones con canales redirigidos, verifica que ambos se drenen incluso al salir. |
+| Estado incorrecto pese a buena cadencia | Reproduce con distintas secuencias de pasos, pausa, cancelación y reinicio. Compara hitos, saldos, colisiones, navegación, foco y eventos esperados. Localiza la primera divergencia y conserva un caso de regresión para el área responsable. |
+
+**Caso verificado en Vuelo, Windows y Rive CLI 1.16.0.** En una ruta controlada el avance rondó 0,06 ms y la mediana de dibujo pasó de unos 7,1 a 13,45 ms entre 720p y 1080p. Un control a 1080p que omitía dibujar el mundo dio unos 6 ms. La diferencia incluye preparación y composición. Quedó por reproducir el tirón en ventana. El parámetro `--viewport` por sí solo dejó una corrida en 720p. Comprueba siempre el tamaño comunicado y el pase principal antes de comparar. Los tiempos de pases GPU pueden incluir esperas y solaparse con el dibujo.
+
+**Valle · memoria de los lotes de instancias.** En Windows con Rive CLI 1.16.0, dos envíos por cuadro reutilizaban el mismo `MeshInstances` en la noria. La memoria privada creció 1,255 MiB/s y siguió creciendo al congelar la simulación. Al alternar dos búferes, la pendiente fue de −0,0031 MiB/s entre los segundos 15 y 118. Ambos bancos de la noria midieron 36 000 cuadros.
+
+El mapa siguió dibujando el paisaje bajo tres capas de interfaz. En una comparación de 6500 cuadros por variante, las medianas de los segundos 12 y 28 mostraron un aumento de 17,30 MiB con los búferes 1, 2, 1, 2 y se mantuvieron en 328,30 MiB con 1, 2, 3, 4. Coincidieron los cuatro lotes de 77, 1, 19 y 3 instancias. En otra prueba, diez capturas coincidieron píxel a píxel. Estos bancos no acreditan estabilidad prolongada en ventana.
+
+## Comparar y decidir
+
+1. Define el fallo, su impacto, la causa candidata y el resultado que la refutaría. Para cada propuesta registra mecanismo, ganancia prevista, coste de implementación y mantenimiento, recursos que puede encarecer, riesgos de regresión y vía de reversión. Si se descarta sin implementarla, justifica la incompatibilidad o el riesgo y distingue esa previsión de los resultados medidos.
+2. Usa como A la referencia reproducible y como B una variante con un cambio aislado. Mantén versión de herramientas, equipo, energía, calidad, ruta, semilla, entradas y carga equivalentes. Alterna el orden, separa frío y caliente y repite hasta distinguir el efecto de la variabilidad. Si cambian las condiciones o divergen las rutas, invalida la comparación afectada. Si el efecto sigue siendo incierto, déjalo pendiente.
+3. Comunica para cada caso valores A y B, unidades, diferencia, dispersión entre repeticiones, límites y evidencia enlazada. Comprueba las consecuencias en otros subsistemas y la escena en movimiento. Un control sin mundo, con menos NPC o a menor calidad sirve para aislar costes. No lo entregues como solución si recorta lo pedido. Tampoco cambies objetivos, ralentices el reloj ni omitas las muestras desfavorables para aprobar.
+4. Da al revisor técnico independiente acceso a ambas versiones, el caso reproducible y los registros. Pide una ejecución propia y una decisión motivada sobre beneficio, coste, riesgos y cumplimiento. Descarta una mejora aparente que introduzca regresiones o no resuelva el defecto. Si la evidencia es insuficiente, conserva la última referencia para seguir investigando, sin aprobar el candidato. Repite los casos afectados en la versión final sin instrumentación intrusiva.
+
+Registra `fallo` cuando se incumple un límite acordado, aparece una regresión o el jugador informa de mala respuesta. Mantén el fallo abierto hasta reproducir, corregir y contrastar en las condiciones afectadas. Una corrida favorable en otro equipo no lo cierra. Usa `pendiente` si falta una prueba necesaria y no hay un fallo conocido. Reserva `cumple` para lo verificado sobre la versión correspondiente. Envía los resultados al orquestador para la [aceptación compartida](../../rive-games/references/aceptacion.md).
+
+**Valle · medir de nuevo con ventana.** Tras estabilizar el banco de instancias, la sesión de 21 min 41 s con ventana aún creció 31,77 MiB entre las medianas de 60 s del primer y último paseo por la noria. El foco varió. Las muestras por proceso situaron el crecimiento en el visor. En otra revisión, alternar silencio, sonido y silencio desde el juego no aisló la causa. Pese a enviar las mismas órdenes, un retraso del piloto desplazó al personaje fuera de la ruta. Registra el foco, las posiciones efectivas, la deriva de la entrada, la versión y los tiempos del controlador y del proceso. Un cierre de 5,719 s se vio también entre las marcas internas de salida (5,444 s). Se verificó la recarga de la partida. Cerrar y conservar datos son comprobaciones independientes.

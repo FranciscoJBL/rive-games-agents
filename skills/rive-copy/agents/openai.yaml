@@ -1,0 +1,4 @@
+interface:
+  display_name: "Textos y diálogos para Rive"
+  short_description: "Dar voz al juego y decidir qué hace falta decir"
+  default_prompt: "Usa $rive-copy para revisar el texto de mi juego en Rive, quitar lo que ya se entiende al jugar y dar a cada personaje una voz propia."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Juegos con Rive"
+  short_description: "Orquestar juegos 2D y 3D con Rive CLI"
+  default_prompt: "Usa $rive-games para enrutar, crear y verificar un juego interactivo en Rive."

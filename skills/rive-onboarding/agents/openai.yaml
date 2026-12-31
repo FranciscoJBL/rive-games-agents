@@ -1,0 +1,4 @@
+interface:
+  display_name: "Primera partida en Rive"
+  short_description: "Enseñar jugando y comprobar la primera decisión"
+  default_prompt: "Usa $rive-onboarding para diseñar y probar cómo empieza una partida, qué se aprende al jugar y cómo volver a la ayuda."

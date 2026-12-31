@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cumplimiento en juegos Rive"
+  short_description: "Contrasta métricas y requisitos con la experiencia de juego"
+  default_prompt: "Usa $rive-compliance para auditar si mi juego cumple lo pedido y si subir las métricas perjudicó la experiencia."

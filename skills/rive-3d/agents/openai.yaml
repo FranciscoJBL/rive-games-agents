@@ -1,0 +1,4 @@
+interface:
+  display_name: "3D y GPU Rive"
+  short_description: "Canvas GPU, WGSL y geometría 3D"
+  default_prompt: "Usa $rive-3d para implementar o verificar renderizado 3D y GPU en Rive."

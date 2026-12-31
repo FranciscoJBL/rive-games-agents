@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI 2D Rive"
+  short_description: "Vector, controles, foco y layout 2D"
+  default_prompt: "Usa $rive-ui para implementar o verificar UI vectorial e interacción 2D en Rive."

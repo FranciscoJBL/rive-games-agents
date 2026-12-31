@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gameplay Rive"
+  short_description: "Simulación, reglas y pruebas de estados"
+  default_prompt: "Usa $rive-gameplay para implementar o verificar reglas y simulación de un juego Rive."

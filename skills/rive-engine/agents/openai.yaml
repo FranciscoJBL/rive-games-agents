@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ingeniería del motor Rive"
+  short_description: "Arquitectura, rendimiento y evaluación de soluciones"
+  default_prompt: "Usa $rive-engine para revisar el motor de un juego Rive, fijar presupuestos y contrastar las soluciones con pruebas comparables."

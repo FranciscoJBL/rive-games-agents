@@ -1,0 +1,4 @@
+interface:
+  display_name: "IA de NPC en Rive"
+  short_description: "Diseña y prueba decisiones autónomas de los NPC"
+  default_prompt: "Usa $rive-ai para diseñar y comprobar cómo reaccionan los NPC de mi juego Rive."

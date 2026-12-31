@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ambientación para juegos con Rive"
+  short_description: "Diseña y prueba lo que se siente al jugar en Rive"
+  default_prompt: "Usa $rive-atmosphere para revisar por qué mi juego de terror en Rive no da miedo y proponer una escena jugable que permita comprobarlo."

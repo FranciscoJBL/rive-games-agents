@@ -1,0 +1,4 @@
+interface:
+  display_name: "Experiencia de juego en Rive"
+  short_description: "Diseña el HUD, la orientación y el aprendizaje en juego"
+  default_prompt: "Usa $rive-ux para revisar si el jugador distingue qué puede hacer, a tiempo y sin perder de vista la partida."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Runtime Rive"
+  short_description: "Integración, CLI, audio y pruebas nativas"
+  default_prompt: "Usa $rive-runtime para cerrar la integración ejecutable y verificar un juego Rive."
